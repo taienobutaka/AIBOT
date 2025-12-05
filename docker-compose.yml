@@ -1,0 +1,75 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: aibot_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: aibot_db
+      MYSQL_USER: aibot_user
+      MYSQL_PASSWORD: aibot_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - aibot_network
+
+  laravel:
+    build:
+      context: ./laravel
+      dockerfile: Dockerfile
+    container_name: aibot_laravel
+    volumes:
+      - ./laravel:/var/www/html
+    ports:
+      - "80:80"
+    depends_on:
+      - mysql
+      - python_service
+    networks:
+      - aibot_network
+    environment:
+      DB_HOST: mysql
+      DB_DATABASE: aibot_db
+      DB_USERNAME: aibot_user
+      DB_PASSWORD: aibot_password
+
+  python_service:
+    build:
+      context: ./python_service
+      dockerfile: Dockerfile
+    container_name: aibot_python
+    volumes:
+      - ./python_service:/app
+    ports:
+      - "8000:8000"
+    networks:
+      - aibot_network
+    env_file:
+      - .env
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-your-api-key-here}
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: aibot_phpmyadmin
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_USER: aibot_user
+      PMA_PASSWORD: aibot_password
+      MYSQL_ROOT_PASSWORD: rootpassword
+    ports:
+      - "8080:80"
+    depends_on:
+      - mysql
+    networks:
+      - aibot_network
+
+volumes:
+  mysql_data:
+
+networks:
+  aibot_network:
+    driver: bridge
+

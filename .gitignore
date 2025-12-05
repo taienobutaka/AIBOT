@@ -1,0 +1,11 @@
+.env
+vendor/
+node_modules/
+*.log
+.DS_Store
+laravel/storage/*
+!laravel/storage/.gitkeep
+laravel/bootstrap/cache/*
+!laravel/bootstrap/cache/.gitkeep
+
+
